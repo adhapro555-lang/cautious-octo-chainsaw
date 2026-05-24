@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบส่งข้อมูลไอดี Free Fire</title>
+    <style>
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #f4f4f4;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            position: relative;
+        }
+
+        /* ตกแต่งกล่องหลัก */
+        .container {
+            background-color: #fff;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 500px;
+            box-sizing: border-box;
+        }
+
+        h1 {
+            color: #d9534f;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 24px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+            font-family: inherit;
+        }
+
+        input[type="file"] {
+             margin-top: 5px;
+             width: 100%;
+             padding: 10px;
+             background: #f8f9fa;
+             border: 1px dashed #ccc;
+             border-radius: 4px;
+             box-sizing: border-box;
+        }
+
+        /* ปุ่มดำเนินการต่อ */
+        .btn-submit {
+            background-color: #5cb85c;
+            color: white;
+            padding: 15px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            width: 100%;
+            font-size: 16px;
+            font-weight: bold;
+            font-family: inherit;
+        }
+
+        .btn-submit:hover {
+            background-color: #4cae4c;
+        }
+
+        /* หน้าจอ Loading ตัว F สีเหลือง */
+        .loading-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(26, 26, 26, 0.95);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .ff-logo {
+            width: 80px;
+            height: 100px;
+            position: relative;
+            background: #ffcc00;
+            clip-path: polygon(25% 0%, 100% 0%, 80% 25%, 50% 25%, 40% 45%, 75% 45%, 60% 65%, 30% 65%, 15% 100%, 0% 100%, 20% 45%, 10% 45%);
+            box-shadow: 0 0 20px rgba(255, 204, 0, 0.6);
+            animation: pulse 1.2s infinite alternate;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(0.9); opacity: 0.8; }
+            100% { transform: scale(1.1); opacity: 1; }
+        }
+
+        /* ส่วนแสดงสถานะเตือนให้เติมเงิน */
+        #statusPage {
+            display: none; 
+            text-align: center;
+        }
+
+        /* ปรับปรุงโลโก้ Facebook ให้สมจริง (ใช้ไอคอนฟอนต์ SVG เพื่อความแม่นยำสูง) */
+        .fb-logo-container {
+            margin: 25px 0;
+            display: inline-block;
+        }
+
+        .fb-icon-svg {
+            width: 90px;
+            height: 90px;
+            display: block;
+        }
+
+        .status-title {
+            font-size: 26px;
+            color: #d9534f;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .payment-box {
+            background-color: #fff5f5;
+            border: 1px solid #f5c6cb;
+            padding: 25px;
+            border-radius: 6px;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .contact-text {
+            font-size: 18px;
+            color: #333;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        .account-name {
+            font-size: 22px;
+            color: #1877f2;
+            font-weight: bold;
+            display: block;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container" id="unbanPage">
+    <h1>ปลดแบนไอดี Free Fire</h1>
+
+    <form id="unbanForm">
+        <div class="form-group">
+            <label for="uid">UID บัญชี (ตัวเลข 8-12 หลัก)</label>
+            <input type="text" id="uid" name="uid" 
+                   pattern="[0-9]{8,12}" 
+                   minlength="8" 
+                   maxlength="12" 
+                   inputmode="numeric"
+                   placeholder="ใส่ UID Free Fire ของคุณ" required>
+        </div>
+
+        <div class="form-group">
+            <label for="nickname">ชื่อในเกม</label>
+            <input type="text" id="nickname" name="nickname" placeholder="ใส่ชื่อในเกม Free Fire ของคุณ" required>
+        </div>
+
+        <div class="form-group">
+            <label for="device">อุปกรณ์ของคุณ</label>
+            <select id="device" name="device" required>
+                <option value="" disabled selected>เลือกอุปกรณ์ของคุณ</option>
+                <option value="Android">Android (แอนดรอยด์)</option>
+                <option value="iOS">iOS (ไอโอเอส)</option>
+                <option value="PC">PC (Emulator/โปรแกรมจำลอง)</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="server">เซิร์ฟเวอร์/ภูมิภาค</label>
+            <select id="server" name="server" required>
+                <option value="" disabled selected>เลือกเซิร์ฟเวอร์ของคุณ</option>
+                <option value="Thailand">Thailand (ไทย)</option>
+                <option value="Brazil">Brazil (บราซิล)</option>
+                <option value="Singapore">Singapore (สิงคโปร์)</option>
+                <option value="India">India (อินเดีย)</option>
+                <option value="Middle East">Middle East (MENA/ตะวันออกกลาง)</option>
+                <option value="Mexico">Mexico (LATAM/เม็กซิโก)</option>
+                <option value="Taiwan">Taiwan (ไต้หวัน)</option>
+                <option value="Russia">Russia (รัสเซีย)</option>
+                <option value="Europe">Europe (ยุโรป)</option>
+                <option value="Indonesia">Indonesia (อินโดนีเซีย)</option>
+                <option value="Malaysia">Malaysia (มาเลเซีย)</option>
+                <option value="Vietnam">Vietnam (เวียดนาม)</option>
+                <option value="Pakistan">Pakistan (ปากีสถาน)</option>
+                <option value="Bangladesh">Bangladesh (บังกลาเทศ)</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="reason">เหตุผลที่โดนแบน</label>
+            <select id="reason" name="reason" required>
+                <option value="" disabled selected>เลือกเหตุผลที่โดนแบน</option>
+                <option value="hacking">ฉันใช้โปรแกรมโกง</option>
+                <option value="verbal_abuse">ฉันใช้คำพูดที่ไม่เหมาะสม</option>
+                <option value="friend_cheat">เพื่อนของฉันเอาไอดีไปใช้และใช้โปรแกรมโกง จนทำให้โดนแบน</option>
+                <option value="unknown_hack">มีคนไม่รู้จักแฮกไอดีของฉันและใช้โปรแกรมโกง จนทำให้โดนแบน</option>
+                <option value="dont_know">ฉันไม่ทราบสาเหตุว่าทำไมถึงโดนแบน</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="level">เลเวลไอดี</label>
+            <input type="number" id="level" name="level" min="1" max="100" placeholder="เลเวลไอดี Free Fire ของคุณ" required>
+        </div>
+
+        <div class="form-group">
+            <label for="screenshot_file">อัปโหลดรูปภาพ <span style="color:red; font-weight:normal;">(ภาพถ่ายหน้าจอข้อความแจ้งแบน)</span></label>
+            <input type="file" id="screenshot_file" name="screenshot_file" accept="image/*" required>
+        </div>
+
+        <button type="submit" class="btn-submit">ดำเนินการต่อ</button>
+    </form>
+</div>
+
+<div class="container" id="statusPage">
+    <div class="status-title">กรุณาเติมเงิน</div>
+    
+    <div class="fb-logo-container">
+        <svg class="fb-icon-svg" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" fill="#1877F2"/>
+        </svg>
+    </div>
+
+    <div class="payment-box">
+        <div class="contact-text">ติดต่อเติมเงิน</div>
+        <div class="account-name">Pplo Dtg</div>
+    </div>
+</div>
+
+<div class="loading-overlay" id="loadingOverlay">
+    <div class="ff-logo"></div>
+</div>
+
+<script>
+    const unbanForm = document.getElementById('unbanForm');
+    const unbanPage = document.getElementById('unbanPage');
+    const statusPage = document.getElementById('statusPage');
+    const loadingOverlay = document.getElementById('loadingOverlay');
+
+    // ฟังก์ชันตรวจสอบสิทธิ์เมื่อเปิดเว็บ/แอปขึ้นมาใหม่
+    function checkBlockStatus() {
+        const blockExpireTime = localStorage.getItem('blockExpireTime');
+        if (blockExpireTime) {
+            const currentTime = new Date().getTime();
+            // ถ้าเวลาปัจจุบันยังไม่ถึงเวลาหมดอายุการบล็อก ให้ข้ามหน้าฟอร์มไปหน้าเติมเงินทันที
+            if (currentTime < parseInt(blockExpireTime)) {
+                unbanPage.style.display = 'none';
+                statusPage.style.display = 'block';
+            } else {
+                // ถ้าเกิน 24 ชั่วโมงแล้ว ให้ล้างค่าเก่าออกเพื่อเริ่มรอบใหม่ได้
+                localStorage.removeItem('blockExpireTime');
+            }
+        }
+    }
+
+    // เรียกใช้งานฟังก์ชันตรวจสอบทันทีเมื่อโหลดหน้าจอ
+    checkBlockStatus();
+
+    unbanForm.addEventListener('submit', function(e) {
+        e.preventDefault(); 
+
+        const uidValue = document.getElementById('uid').value;
+
+        if (uidValue.length < 8 || uidValue.length > 12) {
+            alert('กรุณากรอก UID ให้ครบ 8 ถึง 12 หลักก่อนนะครับ');
+            return;
+        }
+
+        loadingOverlay.style.display = 'flex';
+
+        setTimeout(function() {
+            loadingOverlay.style.display = 'none';
+            
+            // คำนวณเวลาล็อก 24 ชั่วโมง (24 ชั่วโมง * 60 นาที * 60 วินาที * 1000 มิลลิวินาที)
+            const expireTime = new Date().getTime() + (24 * 60 * 60 * 1000);
+            
+            // บันทึกเวลาที่หมดอายุลงในหน่วยความจำของเครื่องมือถือ (localStorage)
+            localStorage.setItem('blockExpireTime', expireTime);
+
+            unbanPage.style.display = 'none';
+            statusPage.style.display = 'block';
+        }, 3000); 
+    });
+</script>
+
+</body>
+</html>
